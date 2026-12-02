@@ -303,9 +303,17 @@ static BOOL CSIsValidUnquotedValueChar(unichar c) {
            ![[NSCharacterSet whitespaceAndNewlineCharacterSet] characterIsMember:c];
 }
 
-/// An ASCII letter lowered, any other character as it is: unquoted values are lowered so.
+/// An ASCII letter lowered, any other character as it is: keys and prefixes, which are ASCII
+/// identifiers, are lowered so.
 static unichar CSAsciiLower(unichar c) {
     return (c >= 'A' && c <= 'Z') ? (unichar)(c + ('a' - 'A')) : c;
+}
+
+/// An unquoted value lowered whole by Unicode's full lowercase mapping (the canonical,
+/// non-localized mapping, Final_Sigma included), so every letter with a lowercase form is
+/// lowered. Unquoted values are collected as written and lowered where they end.
+static NSString *CSLowerValue(NSString *value) {
+    return [value lowercaseStringWithLocale:nil];
 }
 
 /// `s` as an identifier — an ASCII letter, then ASCII letters, digits and `-` — lowered;
@@ -506,8 +514,9 @@ static CSTagConstraint * _Nullable CSCanonicalizeSet(char qualifier, NSString *k
 /// set of values (the members read so far, then the last) as CSCanonicalizeSet does.
 static CSTagConstraint * _Nullable CSFinishValue(char qualifier, NSString *key, NSArray<NSArray *> *members,
                                                  NSString *last, BOOL quoted, NSError **error) {
-    if (members.count == 0) return CSCanonicalizeValue(qualifier, quoted, key, last, error);
-    return CSCanonicalizeSet(qualifier, key, [members arrayByAddingObject:@[[last copy], @(quoted)]], error);
+    NSString *ended = quoted ? [last copy] : CSLowerValue(last);
+    if (members.count == 0) return CSCanonicalizeValue(qualifier, quoted, key, ended, error);
+    return CSCanonicalizeSet(qualifier, key, [members arrayByAddingObject:@[ended, @(quoted)]], error);
 }
 
 /// Keys in code-point order: their UTF-8 bytes, the order Lean's String < uses.
@@ -529,13 +538,18 @@ static NSArray<NSString *> *CSSortedKeys(NSArray<NSString *> *keys) {
 
 #pragma mark - Helper Methods
 
+/// Whether a value must be quoted to read back as itself: it holds a character a bare value
+/// cannot, lowering would change it (a bare value is lowered by Unicode case mapping, titlecase
+/// letters such as `ǅ` included), or it begins with `*`, `?` or `!`.
 + (BOOL)needsQuoting:(NSString *)value {
-    NSCharacterSet *uppercase = [NSCharacterSet uppercaseLetterCharacterSet];
     for (NSUInteger i = 0; i < value.length; i++) {
         unichar c = [value characterAtIndex:i];
-        if (!CSIsValidUnquotedValueChar(c) || [uppercase characterIsMember:c]) {
+        if (!CSIsValidUnquotedValueChar(c)) {
             return YES;
         }
+    }
+    if (![CSLowerValue(value) isEqualToString:value]) {
+        return YES;
     }
     return [value hasPrefix:@"*"] || [value hasPrefix:@"?"] || [value hasPrefix:@"!"];
 }
@@ -722,7 +736,8 @@ static BOOL CSFinishTag(NSMutableDictionary<NSString *, CSTagConstraint *> *tags
                     }
                     return nil;
                 } else if (CSIsValidUnquotedValueChar(c)) {
-                    [currentValue appendFormat:@"%C", CSAsciiLower(c)];
+                    // Collected as written; lowered whole where it ends (CSLowerValue).
+                    [currentValue appendFormat:@"%C", c];
                     state = CSParseStateInUnquotedValue;
                 } else {
                     if (error) {
@@ -738,11 +753,11 @@ static BOOL CSFinishTag(NSMutableDictionary<NSString *, CSTagConstraint *> *tags
                     if (!CSFinishTag(tags, currentKey, currentValue, members, &qualifier, CSFinishValue(qualifier, currentKey, members, currentValue, NO, error), error)) return nil;
                     state = CSParseStateExpectingKey;
                 } else if (c == '|') {
-                    [members addObject:@[[currentValue copy], @NO]];
+                    [members addObject:@[CSLowerValue(currentValue), @NO]];
                     [currentValue setString:@""];
                     state = CSParseStateExpectingValueMember;
                 } else if (CSIsValidUnquotedValueChar(c)) {
-                    [currentValue appendFormat:@"%C", CSAsciiLower(c)];
+                    [currentValue appendFormat:@"%C", c];
                 } else {
                     if (error) {
                         *error = CSTaggedUrnMakeError(CSTaggedUrnErrorInvalidCharacter,

@@ -13,8 +13,8 @@
 
 @implementation CSTaggedUrnBuilderTests
 
-// TEST0001: Builder basic construction
-- (void)test0001_BuilderBasicConstruction {
+// TEST8760: Builder basic construction
+- (void)test8760_BuilderBasicConstruction {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"type" value:@"data_processing"];
@@ -28,8 +28,8 @@
     XCTAssertEqualObjects([taggedUrn toString], @"cap:format=json;transform;type=data_processing");
 }
 
-// TEST0002: Builder fluent a p i
-- (void)test0002_BuilderFluentAPI {
+// TEST0587: Builder fluent a p i
+- (void)test0587_BuilderFluentAPI {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder marker:@"generate"];
@@ -47,8 +47,8 @@
     XCTAssertEqualObjects([urn getTag:@"output"], [CSTagConstraint exact:@"binary"]);
 }
 
-// TEST0003: Builder j s o n output
-- (void)test0003_BuilderJSONOutput {
+// TEST8761: Builder j s o n output
+- (void)test8761_BuilderJSONOutput {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"type" value:@"api"];
@@ -64,8 +64,8 @@
     XCTAssertEqualObjects([urn getTag:@"output"], [CSTagConstraint exact:@"json"]);
 }
 
-// TEST0004: Builder custom tags
-- (void)test0004_BuilderCustomTags {
+// TEST0588: Builder custom tags
+- (void)test0588_BuilderCustomTags {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"engine" value:@"v2"];
@@ -81,8 +81,8 @@
     XCTAssertTrue([urn hasMarkerTag:@"compress"]);
 }
 
-// TEST0005: Builder tag overrides
-- (void)test0005_BuilderTagOverrides {
+// TEST0589: Builder tag overrides
+- (void)test0589_BuilderTagOverrides {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder marker:@"convert"];
@@ -96,8 +96,8 @@
     XCTAssertEqualObjects([urn getTag:@"format"], [CSTagConstraint exact:@"jpg"]);
 }
 
-// TEST0006: Builder empty build
-- (void)test0006_BuilderEmptyBuild {
+// TEST0590: Builder empty build
+- (void)test0590_BuilderEmptyBuild {
     NSError *error;
     CSTaggedUrn *urn = [[CSTaggedUrnBuilder builderWithPrefix:@"cap"] build:&error];
 
@@ -107,8 +107,8 @@
     XCTAssertTrue([error.localizedDescription containsString:@"cannot be empty"]);
 }
 
-// TEST0007: Builder build allow empty
-- (void)test0007_BuilderBuildAllowEmpty {
+// TEST8762: Builder build allow empty
+- (void)test8762_BuilderBuildAllowEmpty {
     NSError *error = nil;
     CSTaggedUrn *urn = [[CSTaggedUrnBuilder builderWithPrefix:@"cap"] buildAllowEmpty:&error];
 
@@ -117,8 +117,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:");
 }
 
-// TEST0008: Builder single tag
-- (void)test0008_BuilderSingleTag {
+// TEST0591: Builder single tag
+- (void)test0591_BuilderSingleTag {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"type" value:@"utility"];
@@ -134,8 +134,8 @@
     XCTAssertEqual([urn specificity], 4);
 }
 
-// TEST0009: Builder complex
-- (void)test0009_BuilderComplex {
+// TEST0592: Builder complex
+- (void)test0592_BuilderComplex {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"type" value:@"media"];
@@ -168,8 +168,8 @@
     XCTAssertEqual([urn specificity], 30);
 }
 
-// TEST0010: Builder wildcards
-- (void)test0010_BuilderWildcards {
+// TEST0593: Builder wildcards
+- (void)test0593_BuilderWildcards {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder marker:@"convert"];
@@ -190,8 +190,8 @@
     XCTAssertTrue([urn hasMarkerTag:@"quality"]);
 }
 
-// TEST0011: Builder static factory
-- (void)test0011_BuilderStaticFactory {
+// TEST8763: Builder static factory
+- (void)test8763_BuilderStaticFactory {
     CSTaggedUrnBuilder *builder1 = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     CSTaggedUrnBuilder *builder2 = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
 
@@ -200,8 +200,8 @@
     XCTAssertNotNil(builder2);
 }
 
-// TEST0012: Builder custom prefix
-- (void)test0012_BuilderCustomPrefix {
+// TEST0594: Builder custom prefix
+- (void)test0594_BuilderCustomPrefix {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"myapp"];
     [builder tag:@"key" value:@"value"];
@@ -213,8 +213,8 @@
     XCTAssertEqualObjects([urn toString], @"myapp:key=value");
 }
 
-// TEST0013: Builder matching with built urn
-- (void)test0013_BuilderMatchingWithBuiltUrn {
+// TEST0595: Builder matching with built urn
+- (void)test0595_BuilderMatchingWithBuiltUrn {
     NSError *error;
 
     // Create a specific instance
@@ -265,8 +265,8 @@
     XCTAssertEqual([wildcardPattern specificity], 8);
 }
 
-// TEST596: Builder with prefix verification
-- (void)test596_builderWithPrefix {
+// TEST0505: Builder with prefix verification
+- (void)test0505_builderWithPrefix {
     NSError *error = nil;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"custom"];
     [builder tag:@"key" value:@"value"];
@@ -277,8 +277,8 @@
     XCTAssertEqualObjects(urn.prefix, @"custom");
 }
 
-// TEST597: Builder case preservation for quoted values
-- (void)test597_builderPreservesCase {
+// TEST0525: Builder case preservation for quoted values
+- (void)test0525_builderPreservesCase {
     NSError *error = nil;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"name" value:@"MyValue"];
@@ -291,8 +291,8 @@
     XCTAssertTrue([[urn toString] containsString:@"\"MyValue\""]);
 }
 
-// TEST598: Builder rejects empty tag values (matches Rust's Result error)
-- (void)test598_builderRejectsEmptyValue {
+// TEST0541: Builder rejects empty tag values (matches Rust's Result error)
+- (void)test0541_builderRejectsEmptyValue {
     NSError *error = nil;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"key" value:@""]; // This sets buildError internally

@@ -13,8 +13,8 @@
 
 @implementation CSTaggedUrnTests
 
-// TEST0014: Tagged urn creation
-- (void)test0014_TaggedUrnCreation {
+// TEST0501: Tagged urn creation
+- (void)test0501_TaggedUrnCreation {
     NSError *error;
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"cap:transform;format=json;data-processing" error:&error];
 
@@ -28,8 +28,8 @@
     XCTAssertEqualObjects([taggedUrn getTag:@"format"], [CSTagConstraint exact:@"json"]);
 }
 
-// TEST0015: Custom prefix
-- (void)test0015_CustomPrefix {
+// TEST0502: Custom prefix
+- (void)test0502_CustomPrefix {
     NSError *error;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"myapp:generate;ext=pdf" error:&error];
     XCTAssertNotNil(urn);
@@ -40,8 +40,8 @@
     XCTAssertEqualObjects([urn toString], @"myapp:ext=pdf;generate");
 }
 
-// TEST0016: Prefix case insensitive
-- (void)test0016_PrefixCaseInsensitive {
+// TEST0503: Prefix case insensitive
+- (void)test0503_PrefixCaseInsensitive {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"CAP:test" error:&error];
     XCTAssertNotNil(urn1);
@@ -57,8 +57,8 @@
     XCTAssertEqualObjects(urn2, urn3);
 }
 
-// TEST0017: Canonical string format
-- (void)test0017_CanonicalStringFormat {
+// TEST0519: Canonical string format
+- (void)test0519_CanonicalStringFormat {
     NSError *error;
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"cap:generate;target=thumbnail;ext=pdf" error:&error];
 
@@ -69,8 +69,8 @@
     XCTAssertEqualObjects([taggedUrn toString], @"cap:ext=pdf;generate;target=thumbnail");
 }
 
-// TEST0018: Prefix required
-- (void)test0018_PrefixRequired {
+// TEST0517: Prefix required
+- (void)test0517_PrefixRequired {
     NSError *error;
     // Missing prefix should fail
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"generate;ext=pdf" error:&error];
@@ -93,8 +93,8 @@
     XCTAssertTrue([taggedUrn hasMarkerTag:@"generate"]);
 }
 
-// TEST0019: Trailing semicolon equivalence
-- (void)test0019_TrailingSemicolonEquivalence {
+// TEST0518: Trailing semicolon equivalence
+- (void)test0518_TrailingSemicolonEquivalence {
     NSError *error;
     // Both with and without trailing semicolon should be equivalent
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate;ext=pdf" error:&error];
@@ -122,8 +122,8 @@
     XCTAssertTrue(matches2);
 }
 
-// TEST0020: Invalid tagged urn
-- (void)test0020_InvalidTaggedUrn {
+// TEST8764: Invalid tagged urn
+- (void)test8764_InvalidTaggedUrn {
     NSError *error;
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"" error:&error];
 
@@ -132,8 +132,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorInvalidFormat);
 }
 
-// TEST0021: Valueless tag parsing
-- (void)test0021_ValuelessTagParsing {
+// TEST8765: Valueless tag parsing
+- (void)test8765_ValuelessTagParsing {
     // Value-less tag is now valid and treated as wildcard
     NSError *error;
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"cap:optimize" error:&error];
@@ -144,8 +144,8 @@
     XCTAssertEqualObjects([taggedUrn toString], @"cap:optimize");
 }
 
-// TEST0022: Invalid characters
-- (void)test0022_InvalidCharacters {
+// TEST8766: Invalid characters
+- (void)test8766_InvalidCharacters {
     NSError *error;
     CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"cap:type@invalid=value" error:&error];
 
@@ -154,8 +154,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorInvalidCharacter);
 }
 
-// TEST0023: Tag matching
-- (void)test0023_TagMatching {
+// TEST0520: Tag matching
+- (void)test0520_TagMatching {
     NSError *error;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;ext=pdf;target=thumbnail;" error:&error];
 
@@ -184,8 +184,8 @@
     XCTAssertFalse(matches);
 }
 
-// TEST0024: Prefix mismatch error
-- (void)test0024_PrefixMismatchError {
+// TEST0504: Prefix mismatch error
+- (void)test0504_PrefixMismatchError {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:test" error:&error];
     XCTAssertNotNil(urn1);
@@ -198,8 +198,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorPrefixMismatch);
 }
 
-// TEST0025: Missing tag handling
-- (void)test0025_MissingTagHandling {
+// TEST0522: Missing tag handling
+- (void)test0522_MissingTagHandling {
     // NEW SEMANTICS: Missing tag in instance means the tag doesn't exist.
     // Pattern constraints must be satisfied by instance.
     NSError *error;
@@ -219,8 +219,8 @@
     XCTAssertTrue(matches); // Instance has ext=pdf, pattern doesn't constrain ext
 }
 
-// TEST0026: Specificity
-- (void)test0026_Specificity {
+// TEST0523: Specificity
+- (void)test0523_Specificity {
     // Six-form ladder:
     //   ?x        : 0  (no constraint)
     //   x?=v      : 1  (absent OR not v)
@@ -242,8 +242,8 @@
     XCTAssertTrue(moreSpecific); // exact(4) > marker(2)
 }
 
-// TEST0027: Directional accepts
-- (void)test0027_DirectionalAccepts {
+// TEST0526: Directional accepts
+- (void)test0526_DirectionalAccepts {
     NSError *error;
     // General pattern accepts specific instance
     CSTaggedUrn *general = [CSTaggedUrn fromString:@"cap:generate" error:&error];
@@ -272,8 +272,8 @@
     XCTAssertFalse(result); // op mismatch
 }
 
-// TEST0028: Convenience methods
-- (void)test0028_ConvenienceMethods {
+// TEST8767: Convenience methods
+- (void)test8767_ConvenienceMethods {
     NSError *error;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;ext=pdf;output=binary;target=thumbnail" error:&error];
 
@@ -285,8 +285,8 @@
     XCTAssertEqualObjects([urn getTag:@"output"], [CSTagConstraint exact:@"binary"]);
 }
 
-// TEST0029: Builder
-- (void)test0029_Builder {
+// TEST0524: Builder
+- (void)test0524_Builder {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder marker:@"generate"];
@@ -302,8 +302,8 @@
     XCTAssertEqualObjects([urn getTag:@"output"], [CSTagConstraint exact:@"binary"]);
 }
 
-// TEST0030: Builder with custom prefix
-- (void)test0030_BuilderWithCustomPrefix {
+// TEST8768: Builder with custom prefix
+- (void)test8768_BuilderWithCustomPrefix {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"custom"];
     [builder tag:@"key" value:@"value"];
@@ -315,8 +315,8 @@
     XCTAssertEqualObjects([urn toString], @"custom:key=value");
 }
 
-// TEST0031: With tag
-- (void)test0031_WithTag {
+// TEST8769: With tag
+- (void)test8769_WithTag {
     NSError *error;
     CSTaggedUrn *original = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *modified = [original withTag:@"ext" constraint:[CSTagConstraint exact:@"pdf"] error:&error];
@@ -329,8 +329,8 @@
     XCTAssertEqualObjects([original toString], @"cap:generate");
 }
 
-// TEST0032: Without tag
-- (void)test0032_WithoutTag {
+// TEST8770: Without tag
+- (void)test8770_WithoutTag {
     NSError *error;
     CSTaggedUrn *original = [CSTaggedUrn fromString:@"cap:generate;ext=pdf" error:&error];
     CSTaggedUrn *modified = [original withoutTag:@"ext"];
@@ -341,8 +341,8 @@
     XCTAssertEqualObjects([original toString], @"cap:ext=pdf;generate");
 }
 
-// TEST0033: Wildcard tag
-- (void)test0033_WildcardTag {
+// TEST0530: Wildcard tag
+- (void)test0530_WildcardTag {
     NSError *error;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:ext=pdf" error:&error];
     CSTaggedUrn *wildcarded = [urn withWildcardTag:@"ext"];
@@ -362,8 +362,8 @@
     XCTAssertTrue(matches);
 }
 
-// TEST0034: Subset
-- (void)test0034_Subset {
+// TEST8771: Subset
+- (void)test8771_Subset {
     NSError *error;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;ext=pdf;output=binary;target=thumbnail" error:&error];
     CSTaggedUrn *subset = [urn subset:@[@"type", @"ext"]];
@@ -371,8 +371,8 @@
     XCTAssertEqualObjects([subset toString], @"cap:ext=pdf");
 }
 
-// TEST0035: Merge
-- (void)test0035_Merge {
+// TEST8772: Merge
+- (void)test8772_Merge {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *urn2 = [CSTaggedUrn fromString:@"cap:ext=pdf;output=binary" error:&error];
@@ -385,8 +385,8 @@
     XCTAssertEqualObjects([merged toString], @"cap:ext=pdf;generate;output=binary");
 }
 
-// TEST0036: Merge prefix mismatch
-- (void)test0036_MergePrefixMismatch {
+// TEST0529: Merge prefix mismatch
+- (void)test0529_MergePrefixMismatch {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *urn2 = [CSTaggedUrn fromString:@"myapp:ext=pdf" error:&error];
@@ -398,8 +398,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorPrefixMismatch);
 }
 
-// TEST0037: Equality
-- (void)test0037_Equality {
+// TEST8773: Equality
+- (void)test8773_Equality {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *urn2 = [CSTaggedUrn fromString:@"cap:generate" error:&error]; // different order
@@ -410,8 +410,8 @@
     XCTAssertEqual([urn1 hash], [urn2 hash]);
 }
 
-// TEST0038: Equality different prefix
-- (void)test0038_EqualityDifferentPrefix {
+// TEST8774: Equality different prefix
+- (void)test8774_EqualityDifferentPrefix {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *urn2 = [CSTaggedUrn fromString:@"myapp:generate" error:&error];
@@ -419,8 +419,8 @@
     XCTAssertNotEqualObjects(urn1, urn2);
 }
 
-// TEST0039: Coding
-- (void)test0039_Coding {
+// TEST8775: Coding
+- (void)test8775_Coding {
     NSError *error;
     CSTaggedUrn *original = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     XCTAssertNotNil(original);
@@ -439,8 +439,8 @@
     XCTAssertEqualObjects(original, decoded);
 }
 
-// TEST0040: Coding with custom prefix
-- (void)test0040_CodingWithCustomPrefix {
+// TEST8776: Coding with custom prefix
+- (void)test8776_CodingWithCustomPrefix {
     NSError *error;
     CSTaggedUrn *original = [CSTaggedUrn fromString:@"myapp:key=value" error:&error];
     XCTAssertNotNil(original);
@@ -459,9 +459,9 @@
     XCTAssertEqualObjects(decoded.prefix, @"myapp");
 }
 
-// TEST0041: Copying a tagged URN gives the same value; it never changes once made, so the copy is
+// TEST8777: Copying a tagged URN gives the same value; it never changes once made, so the copy is
 // the URN itself
-- (void)test0041_Copying {
+- (void)test8777_Copying {
     NSError *error;
     CSTaggedUrn *original = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *copy = [original copy];
@@ -472,8 +472,8 @@
 
 #pragma mark - New Rule Tests
 
-// TEST0042: Empty tagged urn
-- (void)test0042_EmptyTaggedUrn {
+// TEST0531: Empty tagged urn
+- (void)test0531_EmptyTaggedUrn {
     // Empty tagged URN is valid
     NSError *error = nil;
     CSTaggedUrn *empty = [CSTaggedUrn fromString:@"cap:" error:&error];
@@ -504,8 +504,8 @@
     XCTAssertTrue(matches);
 }
 
-// TEST0043: Empty with custom prefix
-- (void)test0043_EmptyWithCustomPrefix {
+// TEST0532: Empty with custom prefix
+- (void)test0532_EmptyWithCustomPrefix {
     NSError *error = nil;
     CSTaggedUrn *empty = [CSTaggedUrn fromString:@"myapp:" error:&error];
     XCTAssertNotNil(empty);
@@ -514,8 +514,8 @@
     XCTAssertEqualObjects([empty toString], @"myapp:");
 }
 
-// TEST0044: Empty with prefix method
-- (void)test0044_EmptyWithPrefixMethod {
+// TEST8778: Empty with prefix method
+- (void)test8778_EmptyWithPrefixMethod {
     NSError *error = nil;
     CSTaggedUrn *empty = [CSTaggedUrn emptyWithPrefix:@"custom" error:&error];
     XCTAssertNotNil(empty, @"%@", error);
@@ -524,8 +524,8 @@
     XCTAssertEqualObjects([empty toString], @"custom:");
 }
 
-// TEST0045: Extended character support
-- (void)test0045_ExtendedCharacterSupport {
+// TEST0533: Extended character support
+- (void)test0533_ExtendedCharacterSupport {
     NSError *error = nil;
     // Test forward slashes and colons in tag components
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:url=https://example_org/api;path=/some/file" error:&error];
@@ -535,8 +535,8 @@
     XCTAssertEqualObjects([urn getTag:@"path"], [CSTagConstraint exact:@"/some/file"]);
 }
 
-// TEST0046: Wildcard restrictions
-- (void)test0046_WildcardRestrictions {
+// TEST0534: Wildcard restrictions
+- (void)test0534_WildcardRestrictions {
     NSError *error = nil;
     // Wildcard should be rejected in keys
     CSTaggedUrn *invalidKey = [CSTaggedUrn fromString:@"cap:*=value" error:&error];
@@ -554,8 +554,8 @@
     XCTAssertEqualObjects([validValue getTag:@"key"], [CSTagConstraint present]);
 }
 
-// TEST0047: Duplicate key rejection
-- (void)test0047_DuplicateKeyRejection {
+// TEST0535: Duplicate key rejection
+- (void)test0535_DuplicateKeyRejection {
     NSError *error = nil;
     // Duplicate keys should be rejected
     CSTaggedUrn *duplicate = [CSTaggedUrn fromString:@"cap:key=value1;key=value2" error:&error];
@@ -564,8 +564,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorDuplicateKey);
 }
 
-// TEST0048: Numeric key restriction
-- (void)test0048_NumericKeyRestriction {
+// TEST0536: Numeric key restriction
+- (void)test0536_NumericKeyRestriction {
     NSError *error = nil;
 
     // A key begins with a letter, so neither a numeric key nor one that starts
@@ -595,8 +595,8 @@
 
 #pragma mark - Quoted Value Tests
 
-// TEST0049: Unquoted values lowercased
-- (void)test0049_UnquotedValuesLowercased {
+// TEST0506: Unquoted values lowercased
+- (void)test0506_UnquotedValuesLowercased {
     NSError *error = nil;
     // Unquoted values are normalized to lowercase
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:ext=pdf;generate;target=thumbnail;" error:&error];
@@ -618,8 +618,8 @@
     XCTAssertEqualObjects(urn, urn2);
 }
 
-// TEST0050: Quoted values preserve case
-- (void)test0050_QuotedValuesPreserveCase {
+// TEST0507: Quoted values preserve case
+- (void)test0507_QuotedValuesPreserveCase {
     NSError *error = nil;
     // Quoted values preserve their case
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"Value With Spaces\"" error:&error];
@@ -647,8 +647,8 @@
     XCTAssertNotEqualObjects(unquoted, quoted); // NOT equal
 }
 
-// TEST0051: Quoted value special chars
-- (void)test0051_QuotedValueSpecialChars {
+// TEST0508: Quoted value special chars
+- (void)test0508_QuotedValueSpecialChars {
     NSError *error = nil;
     // Semicolons in quoted values
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"value;with;semicolons\"" error:&error];
@@ -671,8 +671,8 @@
     XCTAssertEqualObjects([urn3 getTag:@"key"], [CSTagConstraint exact:@"hello world"]);
 }
 
-// TEST0052: Quoted value escape sequences
-- (void)test0052_QuotedValueEscapeSequences {
+// TEST0509: Quoted value escape sequences
+- (void)test0509_QuotedValueEscapeSequences {
     NSError *error = nil;
     // Escaped quotes
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"value\\\"quoted\\\"\"" error:&error];
@@ -688,8 +688,8 @@
     XCTAssertEqualObjects([urn2 getTag:@"key"], [CSTagConstraint exact:@"path\\file"]);
 }
 
-// TEST0053: Mixed quoted unquoted
-- (void)test0053_MixedQuotedUnquoted {
+// TEST0510: Mixed quoted unquoted
+- (void)test0510_MixedQuotedUnquoted {
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:a=\"Quoted\";b=simple" error:&error];
     XCTAssertNotNil(urn);
@@ -698,8 +698,8 @@
     XCTAssertEqualObjects([urn getTag:@"b"], [CSTagConstraint exact:@"simple"]);
 }
 
-// TEST0054: Unterminated quote error
-- (void)test0054_UnterminatedQuoteError {
+// TEST0511: Unterminated quote error
+- (void)test0511_UnterminatedQuoteError {
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"unterminated" error:&error];
     XCTAssertNil(urn);
@@ -707,8 +707,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorUnterminatedQuote);
 }
 
-// TEST0055: Invalid escape sequence error
-- (void)test0055_InvalidEscapeSequenceError {
+// TEST0512: Invalid escape sequence error
+- (void)test0512_InvalidEscapeSequenceError {
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"bad\\n\"" error:&error];
     XCTAssertNil(urn);
@@ -716,8 +716,8 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorInvalidEscapeSequence);
 }
 
-// TEST0056: Serialization smart quoting
-- (void)test0056_SerializationSmartQuoting {
+// TEST0513: Serialization smart quoting
+- (void)test0513_SerializationSmartQuoting {
     NSError *error = nil;
     // Simple lowercase value - no quoting needed
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
@@ -748,8 +748,8 @@
     XCTAssertEqualObjects([urn4 toString], @"cap:key=\"has\\\"quote\"");
 }
 
-// TEST0057: Round trip simple
-- (void)test0057_RoundTripSimple {
+// TEST0514: Round trip simple
+- (void)test0514_RoundTripSimple {
     NSError *error = nil;
     NSString *original = @"cap:generate;ext=pdf";
     CSTaggedUrn *urn = [CSTaggedUrn fromString:original error:&error];
@@ -760,8 +760,8 @@
     XCTAssertEqualObjects(urn, reparsed);
 }
 
-// TEST0058: Round trip quoted
-- (void)test0058_RoundTripQuoted {
+// TEST0515: Round trip quoted
+- (void)test0515_RoundTripQuoted {
     NSError *error = nil;
     NSString *original = @"cap:key=\"Value With Spaces\"";
     CSTaggedUrn *urn = [CSTaggedUrn fromString:original error:&error];
@@ -773,8 +773,8 @@
     XCTAssertEqualObjects([reparsed getTag:@"key"], [CSTagConstraint exact:@"Value With Spaces"]);
 }
 
-// TEST0059: Has tag case sensitive
-- (void)test0059_HasTagCaseSensitive {
+// TEST0538: Has tag case sensitive
+- (void)test0538_HasTagCaseSensitive {
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=\"Value\"" error:&error];
     XCTAssertNotNil(urn);
@@ -791,8 +791,8 @@
     XCTAssertTrue([urn hasTag:@"Key" withValue:@"Value"]);
 }
 
-// TEST0060: Builder preserves case
-- (void)test0060_BuilderPreservesCase {
+// TEST8779: Builder preserves case
+- (void)test8779_BuilderPreservesCase {
     NSError *error = nil;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"KEY" value:@"ValueWithCase"];
@@ -806,8 +806,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:key=\"ValueWithCase\"");
 }
 
-// TEST0061: Semantic equivalence
-- (void)test0061_SemanticEquivalence {
+// TEST0542: Semantic equivalence
+- (void)test0542_SemanticEquivalence {
     NSError *error = nil;
     // Unquoted and quoted simple lowercase values are equivalent
     CSTaggedUrn *unquoted = [CSTaggedUrn fromString:@"cap:key=simple" error:&error];
@@ -821,8 +821,8 @@
     XCTAssertEqualObjects([quoted toString], @"cap:key=simple");
 }
 
-// TEST0062: Matching different prefixes error
-- (void)test0062_MatchingDifferentPrefixesError {
+// TEST0552: Matching different prefixes error
+- (void)test0552_MatchingDifferentPrefixesError {
     NSError *error = nil;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:test" error:&error];
     XCTAssertNotNil(urn1);
@@ -849,7 +849,7 @@
 // All implementations (Rust, Go, JS, ObjC) must pass these identically
 // ============================================================================
 
-- (void)test0063_MatchingSemantics_Test1_ExactMatch {
+- (void)test0543_MatchingSemantics_Test1_ExactMatch {
     // Test 1: Exact match
     // URN:     cap:generate;ext=pdf
     // Request: cap:generate;ext=pdf
@@ -866,8 +866,8 @@
     XCTAssertTrue(matches, @"Test 1: Exact match should succeed");
 }
 
-// TEST0064: Matching semantics  test2  instance missing tag
-- (void)test0064_MatchingSemantics_Test2_InstanceMissingTag {
+// TEST0544: Matching semantics  test2  instance missing tag
+- (void)test0544_MatchingSemantics_Test2_InstanceMissingTag {
     // Test 2: Instance missing tag
     // Instance: cap:generate;in=media:;out=media:
     // Pattern:  cap:generate;ext=pdf
@@ -893,8 +893,8 @@
     XCTAssertTrue(matches, @"Pattern with ext=? should match instance without ext");
 }
 
-// TEST0065: Matching semantics  test3  urn has extra tag
-- (void)test0065_MatchingSemantics_Test3_UrnHasExtraTag {
+// TEST0545: Matching semantics  test3  urn has extra tag
+- (void)test0545_MatchingSemantics_Test3_UrnHasExtraTag {
     // Test 3: URN has extra tag
     // URN:     cap:generate;ext=pdf;version=2
     // Request: cap:generate;ext=pdf
@@ -911,8 +911,8 @@
     XCTAssertTrue(matches, @"Test 3: URN with extra tag should match");
 }
 
-// TEST0066: Matching semantics  test4  request has wildcard
-- (void)test0066_MatchingSemantics_Test4_RequestHasWildcard {
+// TEST0546: Matching semantics  test4  request has wildcard
+- (void)test0546_MatchingSemantics_Test4_RequestHasWildcard {
     // Test 4: Request has wildcard
     // URN:     cap:generate;ext=pdf
     // Request: cap:generate;ext=*
@@ -929,8 +929,8 @@
     XCTAssertTrue(matches, @"Test 4: Request wildcard should match");
 }
 
-// TEST0067: Matching semantics  test5  urn has wildcard
-- (void)test0067_MatchingSemantics_Test5_UrnHasWildcard {
+// TEST0547: Matching semantics  test5  urn has wildcard
+- (void)test0547_MatchingSemantics_Test5_UrnHasWildcard {
     // An instance's wildcard promises presence, not the value asked for:
     // "some ext" does not satisfy ext=pdf, and a pdf satisfies "some ext".
     NSError *error = nil;
@@ -948,8 +948,8 @@
     XCTAssertTrue(matches, @"ext=pdf satisfies some ext");
 }
 
-// TEST0068: Matching semantics  test6  value mismatch
-- (void)test0068_MatchingSemantics_Test6_ValueMismatch {
+// TEST0548: Matching semantics  test6  value mismatch
+- (void)test0548_MatchingSemantics_Test6_ValueMismatch {
     // Test 6: Value mismatch
     // URN:     cap:generate;ext=pdf
     // Request: cap:generate;ext=docx
@@ -966,8 +966,8 @@
     XCTAssertFalse(matches, @"Test 6: Value mismatch should not match");
 }
 
-// TEST0069: Matching semantics  test7  pattern has extra tag
-- (void)test0069_MatchingSemantics_Test7_PatternHasExtraTag {
+// TEST0549: Matching semantics  test7  pattern has extra tag
+- (void)test0549_MatchingSemantics_Test7_PatternHasExtraTag {
     // Test 7: Pattern has extra tag that instance doesn't have
     // Instance: cap:generate-thumbnail;out="media:binary"
     // Pattern:  cap:ext=wav;generate-thumbnail;out="media:binary"
@@ -986,8 +986,8 @@
     XCTAssertFalse(matches, @"Test 7: Instance missing ext should NOT match when pattern requires ext=wav");
 }
 
-// TEST0070: Matching semantics  test8  empty pattern matches anything
-- (void)test0070_MatchingSemantics_Test8_EmptyPatternMatchesAnything {
+// TEST0550: Matching semantics  test8  empty pattern matches anything
+- (void)test0550_MatchingSemantics_Test8_EmptyPatternMatchesAnything {
     // Test 8: Empty PATTERN matches any INSTANCE
     // Instance: cap:generate;ext=pdf
     // Pattern:  cap:
@@ -1013,8 +1013,8 @@
     XCTAssertFalse(matches, @"Empty instance should NOT match pattern with requirements");
 }
 
-// TEST0071: Matching semantics  test9  cross dimension constraints
-- (void)test0071_MatchingSemantics_Test9_CrossDimensionConstraints {
+// TEST0551: Matching semantics  test9  cross dimension constraints
+- (void)test0551_MatchingSemantics_Test9_CrossDimensionConstraints {
     // Test 9: Cross-dimension constraints
     // Instance: cap:generate;in=media:;out=media:
     // Pattern:  cap:ext=pdf
@@ -1047,7 +1047,7 @@
 // Value-less tags are equivalent to wildcard tags (key=*)
 // ============================================================================
 
-- (void)test0072_ValuelessTagParsingSingle {
+- (void)test0553_ValuelessTagParsingSingle {
     // Single value-less tag
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:optimize" error:&error];
@@ -1058,8 +1058,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:optimize");
 }
 
-// TEST0073: Valueless tag parsing multiple
-- (void)test0073_ValuelessTagParsingMultiple {
+// TEST0554: Valueless tag parsing multiple
+- (void)test0554_ValuelessTagParsingMultiple {
     // Multiple value-less tags
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:fast;optimize;secure" error:&error];
@@ -1072,8 +1072,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:fast;optimize;secure");
 }
 
-// TEST0074: Valueless tag mixed with valued
-- (void)test0074_ValuelessTagMixedWithValued {
+// TEST0555: Valueless tag mixed with valued
+- (void)test0555_ValuelessTagMixedWithValued {
     // Mix of value-less and valued tags
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;optimize;ext=pdf;secure" error:&error];
@@ -1087,8 +1087,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:ext=pdf;generate;optimize;secure");
 }
 
-// TEST0075: Valueless tag at end
-- (void)test0075_ValuelessTagAtEnd {
+// TEST0556: Valueless tag at end
+- (void)test0556_ValuelessTagAtEnd {
     // Value-less tag at the end (no trailing semicolon)
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;optimize" error:&error];
@@ -1099,8 +1099,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:generate;optimize");
 }
 
-// TEST0076: Valueless tag equivalence to wildcard
-- (void)test0076_ValuelessTagEquivalenceToWildcard {
+// TEST0557: Valueless tag equivalence to wildcard
+- (void)test0557_ValuelessTagEquivalenceToWildcard {
     // Value-less tag is equivalent to explicit wildcard
     NSError *error = nil;
     CSTaggedUrn *valueless = [CSTaggedUrn fromString:@"cap:ext" error:&error];
@@ -1113,8 +1113,8 @@
     XCTAssertEqualObjects([wildcard toString], @"cap:ext");
 }
 
-// TEST0077: Valueless tag matching
-- (void)test0077_ValuelessTagMatching {
+// TEST0558: Valueless tag matching
+- (void)test0558_ValuelessTagMatching {
     // A valueless tag promises presence, not a value. Reading `ext` as
     // "whatever the pattern wants" made `ext` and `ext=pdf` equivalent and
     // refinement non-transitive; refinement is inclusion of what each form
@@ -1148,8 +1148,8 @@
     XCTAssertNil(error);
 }
 
-// TEST0078: Valueless tag in pattern
-- (void)test0078_ValuelessTagInPattern {
+// TEST0559: Valueless tag in pattern
+- (void)test0559_ValuelessTagInPattern {
     // Pattern with value-less tag (K=*) requires instance to have the tag
     NSError *error = nil;
     CSTaggedUrn *pattern = [CSTaggedUrn fromString:@"cap:generate;ext" error:&error];
@@ -1181,8 +1181,8 @@
     XCTAssertTrue(matches);
 }
 
-// TEST0079: Valueless tag specificity
-- (void)test0079_ValuelessTagSpecificity {
+// TEST0560: Valueless tag specificity
+- (void)test0560_ValuelessTagSpecificity {
     // Six-form ladder: ?x=0, x?=v=1, x=*=2, x!=v=3, x=v=4, !x=5.
     NSError *error = nil;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];          // 1 marker
@@ -1194,8 +1194,8 @@
     XCTAssertEqual([urn3 specificity], 6);  // 1 marker + 1 exact = 2 + 4 = 6
 }
 
-// TEST0080: Valueless tag roundtrip
-- (void)test0080_ValuelessTagRoundtrip {
+// TEST0561: Valueless tag roundtrip
+- (void)test0561_ValuelessTagRoundtrip {
     // Round-trip parsing and serialization
     NSError *error = nil;
     NSString *original = @"cap:ext=pdf;generate;optimize;secure";
@@ -1208,8 +1208,8 @@
     XCTAssertEqualObjects(serialized, original);
 }
 
-// TEST0081: Valueless tag case normalization
-- (void)test0081_ValuelessTagCaseNormalization {
+// TEST0562: Valueless tag case normalization
+- (void)test0562_ValuelessTagCaseNormalization {
     // Value-less tags are normalized to lowercase like other keys
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:OPTIMIZE;Fast;SECURE" error:&error];
@@ -1221,8 +1221,8 @@
     XCTAssertEqualObjects([urn toString], @"cap:fast;optimize;secure");
 }
 
-// TEST0082: Empty value still error
-- (void)test0082_EmptyValueStillError {
+// TEST0563: Empty value still error
+- (void)test0563_EmptyValueStillError {
     // Empty value with = is still an error (different from value-less)
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:key=" error:&error];
@@ -1235,8 +1235,8 @@
     XCTAssertNotNil(error);
 }
 
-// TEST0083: Valueless tag directional accepts
-- (void)test0083_ValuelessTagDirectionalAccepts {
+// TEST0564: Valueless tag directional accepts
+- (void)test0564_ValuelessTagDirectionalAccepts {
     // Value-less tag (wildcard pattern) accepts any value
     NSError *error = nil;
     CSTaggedUrn *pattern = [CSTaggedUrn fromString:@"cap:generate;ext" error:&error];
@@ -1266,8 +1266,8 @@
     XCTAssertFalse(result); // ext=docx does not accept ext=pdf
 }
 
-// TEST0084: Valueless numeric key still rejected
-- (void)test0084_ValuelessNumericKeyStillRejected {
+// TEST0565: Valueless numeric key still rejected
+- (void)test0565_ValuelessNumericKeyStillRejected {
     // A value-less tag's key is an identifier too, so it begins with a letter
     NSError *error = nil;
     CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:123" error:&error];
@@ -1694,6 +1694,29 @@ static NSString *QuotedLiteral(NSString *value) {
     XCTAssertEqual(ErrorCodeOf(@"t:k=a\tb"), CSTaggedUrnErrorInvalidCharacter);
 
     for (CSTaggedUrn *u in @[urn, symbols]) {
+        XCTAssertEqualObjects(Parse([u toString]), u);
+    }
+}
+
+// TEST7427: An unquoted value is lowered by Unicode case mapping, every letter with a lowercase form, and a value lowering would change prints quoted
+- (void)test7427_UnquotedValueLoweredByUnicode {
+    XCTAssertEqualObjects([Parse(@"t:k=ÉTÉ") getTag:@"k"], [CSTagConstraint exact:@"été"]);
+    // Final_Sigma: a capital sigma ending a word lowers to `ς`.
+    XCTAssertEqualObjects([Parse(@"t:k=ΣΑΣ") getTag:@"k"], [CSTagConstraint exact:@"σας"]);
+    XCTAssertEqualObjects([Parse(@"t:k=İ") getTag:@"k"], [CSTagConstraint exact:@"i̇"]);
+
+    CSTaggedUrn *quoted = Parse(@"t:k=\"ÉTÉ\"");
+    XCTAssertEqualObjects([quoted getTag:@"k"], [CSTagConstraint exact:@"ÉTÉ"]);
+    XCTAssertEqualObjects([quoted toString], @"t:k=\"ÉTÉ\"");
+
+    XCTAssertEqualObjects(Parse(@"t:k=été"), Parse(@"t:k=\"été\""));
+
+    // A titlecase letter is changed by lowering, so it is quoted.
+    CSTaggedUrn *titlecase = Parse(@"t:k=\"ǅ\"");
+    XCTAssertEqualObjects([titlecase getTag:@"k"], [CSTagConstraint exact:@"ǅ"]);
+    XCTAssertEqualObjects([titlecase toString], @"t:k=\"ǅ\"");
+
+    for (CSTaggedUrn *u in @[Parse(@"t:k=ÉTÉ"), Parse(@"t:k=ΣΑΣ"), Parse(@"t:k=İ"), quoted, titlecase]) {
         XCTAssertEqualObjects(Parse([u toString]), u);
     }
 }
