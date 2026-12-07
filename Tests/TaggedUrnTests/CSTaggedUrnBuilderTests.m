@@ -265,32 +265,6 @@
     XCTAssertEqual([wildcardPattern specificity], 8);
 }
 
-// TEST0505: Builder with prefix verification
-- (void)test0505_builderWithPrefix {
-    NSError *error = nil;
-    CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"custom"];
-    [builder tag:@"key" value:@"value"];
-    CSTaggedUrn *urn = [builder build:&error];
-
-    XCTAssertNotNil(urn);
-    XCTAssertNil(error);
-    XCTAssertEqualObjects(urn.prefix, @"custom");
-}
-
-// TEST0525: Builder case preservation for quoted values
-- (void)test0525_builderPreservesCase {
-    NSError *error = nil;
-    CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
-    [builder tag:@"name" value:@"MyValue"];
-    CSTaggedUrn *urn = [builder build:&error];
-
-    XCTAssertNotNil(urn);
-    XCTAssertNil(error);
-    XCTAssertEqualObjects([urn getTag:@"name"], [CSTagConstraint exact:@"MyValue"]);
-    // Should be quoted to preserve case
-    XCTAssertTrue([[urn toString] containsString:@"\"MyValue\""]);
-}
-
 // TEST0541: Builder rejects empty tag values (matches Rust's Result error)
 - (void)test0541_builderRejectsEmptyValue {
     NSError *error = nil;

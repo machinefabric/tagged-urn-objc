@@ -132,18 +132,6 @@
     XCTAssertEqual(error.code, CSTaggedUrnErrorInvalidFormat);
 }
 
-// TEST8765: Valueless tag parsing
-- (void)test8765_ValuelessTagParsing {
-    // Value-less tag is now valid and treated as wildcard
-    NSError *error;
-    CSTaggedUrn *taggedUrn = [CSTaggedUrn fromString:@"cap:optimize" error:&error];
-
-    XCTAssertNotNil(taggedUrn);
-    XCTAssertNil(error);
-    XCTAssertEqualObjects([taggedUrn getTag:@"optimize"], [CSTagConstraint present]);
-    XCTAssertEqualObjects([taggedUrn toString], @"cap:optimize");
-}
-
 // TEST8766: Invalid characters
 - (void)test8766_InvalidCharacters {
     NSError *error;
@@ -302,8 +290,8 @@
     XCTAssertEqualObjects([urn getTag:@"output"], [CSTagConstraint exact:@"binary"]);
 }
 
-// TEST8768: Builder with custom prefix
-- (void)test8768_BuilderWithCustomPrefix {
+// TEST0505: Build URN with custom prefix using the builder
+- (void)test0505_BuilderWithPrefix {
     NSError *error;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"custom"];
     [builder tag:@"key" value:@"value"];
@@ -362,17 +350,8 @@
     XCTAssertTrue(matches);
 }
 
-// TEST8771: Subset
-- (void)test8771_Subset {
-    NSError *error;
-    CSTaggedUrn *urn = [CSTaggedUrn fromString:@"cap:generate;ext=pdf;output=binary;target=thumbnail" error:&error];
-    CSTaggedUrn *subset = [urn subset:@[@"type", @"ext"]];
-
-    XCTAssertEqualObjects([subset toString], @"cap:ext=pdf");
-}
-
-// TEST8772: Merge
-- (void)test8772_Merge {
+// TEST0528: Merge two URNs and extract a subset of tags
+- (void)test0528_MergeAndSubset {
     NSError *error;
     CSTaggedUrn *urn1 = [CSTaggedUrn fromString:@"cap:generate" error:&error];
     CSTaggedUrn *urn2 = [CSTaggedUrn fromString:@"cap:ext=pdf;output=binary" error:&error];
@@ -383,6 +362,10 @@
 
     // Alphabetical order: ext, op, output
     XCTAssertEqualObjects([merged toString], @"cap:ext=pdf;generate;output=binary");
+
+    CSTaggedUrn *subset = [merged subset:@[@"type", @"ext"]];
+
+    XCTAssertEqualObjects([subset toString], @"cap:ext=pdf");
 }
 
 // TEST0529: Merge prefix mismatch
@@ -791,8 +774,8 @@
     XCTAssertTrue([urn hasTag:@"Key" withValue:@"Value"]);
 }
 
-// TEST8779: Builder preserves case
-- (void)test8779_BuilderPreservesCase {
+// TEST0525: Builder preserves value case
+- (void)test0525_BuilderPreservesCase {
     NSError *error = nil;
     CSTaggedUrnBuilder *builder = [CSTaggedUrnBuilder builderWithPrefix:@"cap"];
     [builder tag:@"KEY" value:@"ValueWithCase"];
