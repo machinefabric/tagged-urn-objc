@@ -5,8 +5,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/machinefabric/lungo-swift.git",
       "state" : {
-        "revision" : "398fb7e86af07b34313e1de4fb56cbb7c50b9b53",
-        "version" : "1.131.83"
+        "revision" : "c8abce8558e143daa054b15d0dd3ab6bb9dd2449",
+        "version" : "1.132.0"
       }
     }
   ],
